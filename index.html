@@ -1,0 +1,529 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>Oylik xarajatlar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f1f2f4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Oylik xarajatlarni yozib boring: kategoriyaga avtomatik ajratadi va hisoblab beradi. Internetsiz ham ishlaydi.">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Xarajatlar">
+<style>
+/* VOICE everyday money tool, light and quick like a banking app
+   IDEA a payment card: the month's total printed on a lime card, purchases as a statement below
+   PICTURE the lime card with total, budget meter and change vs last month; tally bars; day columns
+   COLOUR cool grey ground, white panels, ink black, one lime accent (#d7f75b); red only for over-budget
+   TYPE system SF Pro (iPhone) heavy figures + regular text
+   LAYOUT phone first: month row, lime card, add form, tally, statement; bottom tab bar */
+:root{--disp:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;color-scheme:light dark;--bg:light-dark(#f1f2f4,#0b0b0d);--ink:light-dark(#111114,#f2f2f4);--mute:light-dark(#6b6d76,#9a9ca6);--line:light-dark(#e2e3e8,#2a2a31);--card:light-dark(#ffffff,#18181c);--lime:#d7f75b;--bar:light-dark(#111114,#d7f75b);--barbg:light-dark(#e6e7eb,#26262c);--btn:light-dark(#111114,#d7f75b);--btnink:light-dark(#ffffff,#111114);--coral:light-dark(#e0352b,#ff6b5f);--coralink:light-dark(#c62a22,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1}
+.mbtn:disabled{opacity:.3}
+.mname{font:800 22px/1.1 var(--disp);letter-spacing:-.02em}
+.mname small{display:block;font-size:13px;font-weight:400;line-height:1.4;color:var(--mute);letter-spacing:0}
+.mrow .nav2{display:flex;gap:8px}
+.band{margin-top:14px;background:var(--lime);color:#111114;border-radius:26px;padding:20px 20px 18px;position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(17,17,20,.06)}
+.band .lbl{font-size:14px;font-weight:600;color:rgba(17,17,20,.62);position:relative}
+.total{font:800 clamp(40px,12vw,62px)/1.05 var(--disp);letter-spacing:-.03em;margin:6px 0 8px;white-space:nowrap;position:relative}
+.total span{font-size:.4em;font-weight:700;color:rgba(17,17,20,.55);margin-left:6px;letter-spacing:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:rgba(17,17,20,.66)}
+.facts b{color:#111114;font-weight:700}
+.up{color:#b3261e!important}.down{color:#11643a!important}
+.meter{margin-top:14px}
+.meter .track{height:10px;border-radius:5px;background:rgba(17,17,20,.12);overflow:hidden}
+.meter .fill{height:100%;border-radius:5px;background:#111114;transition:width .4s}
+.meter .fill.over{background:#e0352b}
+.meter p{margin:6px 0 0;font-size:13px;color:rgba(17,17,20,.66);display:flex;justify-content:space-between;gap:10px}
+h2{font:800 22px/1.15 var(--disp);letter-spacing:-.01em;margin:28px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.add{margin-top:16px;background:var(--card)}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
+.in{width:100%;height:50px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:17px}
+.in:focus{outline:2px solid var(--bar);outline-offset:0;border-color:transparent}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.amt{position:relative}.amt .in{padding-right:52px;font-weight:600}
+.amt i{position:absolute;right:14px;bottom:14px;font-style:normal;color:var(--mute);font-size:15px}
+.catpick{display:flex;align-items:center;gap:10px;width:100%;height:50px;border:1px dashed var(--mute);border-radius:12px;background:var(--bg);padding:0 12px;text-align:left}
+.catpick .e{font-size:22px}.catpick .n{flex:1;font-weight:600}.catpick .h{font-size:12px;color:var(--mute)}
+.go{width:100%;height:52px;margin-top:12px;border:0;border-radius:14px;background:var(--btn);color:var(--btnink);font-weight:600;font-size:17px}
+.go:active{transform:scale(.99)}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:14px}
+.err{color:var(--coralink);font-size:14px;margin:8px 0 0}
+.tally{display:grid;gap:4px}
+.trow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 6px;border-radius:12px;border:0;background:none;text-align:left;width:100%}
+.trow:hover,.trow.on{background:var(--card)}
+.tally,#recent,#full,#kwlist{background:var(--card);border-radius:18px;padding:6px 12px}
+.trow .e{font-size:20px;grid-row:span 2}
+.trow .n{font-weight:500}
+.trow .v{font-weight:600;white-space:nowrap;text-align:right}
+.trow .b{grid-column:2/4;height:8px;border-radius:4px;background:var(--barbg);overflow:hidden;display:flex}
+.trow .b span{background:var(--bar);border-radius:4px;height:100%}
+.trow .p{font-size:12px;color:var(--mute);font-weight:400;margin-left:6px}
+.days{display:flex;align-items:flex-end;gap:2px;height:150px;padding-top:8px;border-bottom:1px solid var(--line)}
+.days button{flex:1;height:100%;border:0;background:none;padding:0;display:flex;align-items:flex-end}
+.days button span{display:block;width:100%;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px}
+.days button.z span{background:var(--barbg)}
+.days button.sel span{background:var(--coral)}
+.days button.today span{outline:2px solid var(--coral);outline-offset:1px}
+.daxis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.dcap{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:21px}
+.dcap b{color:var(--ink)}
+.dayh{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:18px 0 4px;padding:0 4px}
+.dayh b{color:var(--ink);font-weight:600}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.row .e{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:20px}
+.row .t{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .c{font-size:13px;color:var(--mute)}
+.row .v{font-weight:600;white-space:nowrap}
+.empty{text-align:center;color:var(--mute);padding:26px 10px;border:1px dashed var(--line);border-radius:16px}
+.empty b{display:block;font:800 20px var(--disp);color:var(--ink);margin-bottom:4px}
+.filter{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:6px}
+.filter button{border:0;background:none;color:var(--coralink);font-weight:600}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.nav button{height:62px;border:0;background:none;color:var(--mute);font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--ink)}
+.nav button.on svg{background:var(--lime);color:#111114;border-radius:10px;padding:2px;width:32px;height:28px}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{background:var(--card);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h3{font:800 20px var(--disp);margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);font-size:20px}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cgrid button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:500;text-align:center}
+.cgrid button .e{font-size:24px}
+.cgrid button.on{border-color:var(--bar);background:var(--barbg)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ghost{height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.danger{color:var(--coralink)}
+.danger.sure{background:var(--coral);color:#fff;border-color:var(--coral)}
+.card{box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.set{display:grid;gap:12px}
+.set p{margin:0;font-size:14px;color:var(--mute)}
+.kw{display:grid;gap:8px}
+.kwrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.kwrow .e{font-size:22px;text-align:center}
+.kwrow .k{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kwrow .n{font-weight:600}
+textarea.in{height:130px;padding:10px 14px;font-size:16px;line-height:1.4}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-size:15px;max-width:calc(100% - 32px)}
+.toast button{border:0;background:none;color:light-dark(#d7f75b,#111114);font-weight:600}
+@media(min-width:700px){.cgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<header class="wrap top">
+  <div class="mrow">
+    <div class="mname" id="mname"></div>
+    <div class="nav2"><button class="mbtn" id="prev" aria-label="Oldingi oy">‹</button><button class="mbtn" id="next" aria-label="Keyingi oy">›</button></div>
+  </div>
+  <div class="band">
+    <div class="lbl" id="lbl">Shu oy sarflandi</div>
+    <div class="total" id="total"></div>
+    <div class="facts" id="facts"></div>
+    <div class="meter" id="meter"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-home">
+    <form class="card add" id="addf" autocomplete="off">
+      <label for="desc">Nimaga sarfladingiz?</label>
+      <input class="in" id="desc" placeholder="masalan: obed, benzin, cola" enterkeyhint="next">
+      <div class="grid2">
+        <div class="amt"><label for="amount">Summa</label><input class="in" id="amount" inputmode="numeric" placeholder="0" enterkeyhint="done"><i>so'm</i></div>
+        <div><label for="date">Sana</label><input class="in" id="date" type="date"></div>
+      </div>
+      <div style="margin-top:10px"><label>Kategoriya</label>
+        <button type="button" class="catpick" id="catpick"><span class="e"></span><span class="n"></span><span class="h">o'zgartirish</span></button></div>
+      <button class="go" type="submit">Qo'shish</button>
+      <p class="err" id="err" hidden></p>
+      <p class="hint">Bitta qatorga yozsangiz ham bo'ladi: <b>obed 35000</b>, <b>benzin 200 ming</b>, <b>kommunal 1.2 mln</b>.</p>
+    </form>
+    <h2>Kategoriyalar bo'yicha</h2>
+    <div id="tally1"></div>
+    <h2>So'nggi xarajatlar</h2>
+    <div id="recent"></div>
+  </section>
+
+  <section id="v-report" hidden>
+    <h2>Kunlar bo'yicha</h2>
+    <div class="days" id="days"></div>
+    <div class="daxis" id="daxis"></div>
+    <p class="dcap" id="dcap">Kunni bosing, o'sha kungi xarajat chiqadi.</p>
+    <h2>Kategoriyalar bo'yicha</h2>
+    <div id="tally2"></div>
+    <h2>Oyning barcha xarajatlari</h2>
+    <div id="full"></div>
+  </section>
+
+  <section id="v-set" hidden>
+    <h2>Oylik limit (byudjet)</h2>
+    <div class="card set">
+      <p>Bir oyda qancha sarflashni rejalashtirgansiz? Limitdan oshsangiz, chiziq qizil bo'ladi. Kerak bo'lmasa, 0 qoldiring.</p>
+      <div class="amt"><input class="in" id="budget" inputmode="numeric" placeholder="0"><i>so'm</i></div>
+    </div>
+    <h2>Kategoriyalar va kalit so'zlar</h2>
+    <p class="hint" style="margin:-4px 0 8px">Siz yozgan so'zda shu kalit so'z bo'lsa, xarajat shu kategoriyaga tushadi. Kategoriyani qo'lda o'zgartirsangiz, dastur o'sha so'zni eslab qoladi.</p>
+    <div id="kwlist"></div>
+    <button class="ghost" id="newcat" style="width:100%;margin-top:12px">+ Yangi kategoriya</button>
+    <h2>Ma'lumotlarni saqlash</h2>
+    <div class="card set">
+      <p>Hamma ma'lumot faqat shu telefonda saqlanadi. Vaqti-vaqti bilan nusxa olib qo'ying: telefon almashsa yoki Safari tozalansa, nusxadan tiklaysiz.</p>
+      <div class="btns" style="margin-top:0">
+        <button class="ghost" id="exp">Nusxa olish</button>
+        <button class="ghost" id="imp">Nusxadan tiklash</button>
+      </div>
+      <button class="ghost" id="csv">Excel uchun (CSV) yuklab olish</button>
+      <input type="file" id="impf" accept=".json,application/json" hidden>
+      <p id="impmsg" hidden></p>
+      <button class="ghost danger" id="wipe">Hamma ma'lumotni o'chirish</button>
+    </div>
+  </section>
+</main>
+
+<nav class="nav"><div class="wrap">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Qo'shish</button>
+  <button data-v="report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Hisobot</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Sozlamalar</button>
+</div></nav>
+
+<div class="sheet" id="sheet" hidden><div class="box" id="sbox"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const KEY = "xarajat-v1";
+const MONTHS = ["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"];
+const MONTHS_GEN = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+const WEEK = ["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"];
+
+// Default categories. Keywords are matched after lower-casing and removing apostrophes (go'sht -> gosht).
+const DEFAULT_CATS = [
+ ["kommunal","Kommunal","💡","kommunal, gaz puli, gaz tolovi, svet, elektr, suv puli, suv tolovi, issiq suv, isitish, otoplenie, chiqindi, musor, kvartplata, ijara, arenda, uy haqi, газ, свет, электр, коммунал, отоплен, квартплат, аренд"],
+ ["obed","Obed / ovqat","🍽️","obed, tushlik, nonushta, kechki ovqat, ovqat, osh, plov, lagmon, somsa, shashlik, manti, chuchvara, shorva, kafe, restoran, oshxona, choyxona, burger, lavash, shaurma, hot dog, hotdog, pitsa, pizza, kfc, evos, oqtepa, lunch, dinner, breakfast, food, обед, ужин, завтрак, кафе, ресторан, плов, шаурм, лаваш, пицц, бургер, столов, самса"],
+ ["ichimlik","Ichimlik","🥤","cola, kola, coca, pepsi, fanta, sprite, suv, choy, kofe, coffee, kakao, sharbat, sok, limonad, energetik, red bull, redbull, flash, ayron, kompot, mojito, moxito, tea, juice, water, drink, кола, пепси, вода, чай, кофе, сок, напит, лимонад"],
+ ["snack","Snack / shirinlik","🍫","snack, sneks, chips, chipsi, lays, pringles, shokolad, snickers, mars, twix, bounty, kitkat, pechene, pechenye, kruassan, muzqaymoq, morojenoe, saqich, konfet, shirinlik, tort, pirojniy, semechka, pista, yongoq, popcorn, чипс, шоколад, печен, морожен, конфет, сникерс, жвачк, торт"],
+ ["benzin","Benzin","⛽","benzin, yoqilgi, zapravka, metan, propan, dizel, solyarka, ai-92, ai-95, ai92, ai95, fuel, petrol, gasoline, бензин, заправк, метан, пропан, дизел, топлив"],
+ ["transport","Transport","🚕","taksi, taxi, yandex, mytaxi, uber, metro, avtobus, marshrutka, poyezd, poezd, samolyot, avia, aviabilet, parkovka, parking, yol haqi, проезд, такси, метро, автобус, маршрутк, поезд, самолет, парковк"],
+ ["mashina","Mashina","🔧","moyka, avtomoyka, mashina, remont, shina, balon, yog almashtirish, maslo, servis, avtoservis, zapchast, ehtiyot qism, jarima, shtraf, straxovka, sugurta, texosmotr, мойк, шиномонтаж, запчаст, штраф, страховк, автосервис"],
+ ["oziq","Oziq-ovqat (bozor)","🛒","bozor, market, supermarket, korzinka, makro, havas, magazin, dokon, non, gosht, tovuq, sut, qatiq, kefir, tuxum, guruch, un, yog, shakar, kartoshka, piyoz, sabzi, meva, sabzavot, olma, banan, pomidor, bodring, mahsulot, produkt, grocery, groceries, хлеб, мясо, курица, молок, яйц, рис, продукт, рынок, базар, овощ, фрукт, магазин, корзинка"],
+ ["aloqa","Telefon / internet","📱","telefon, paynet, balans, internet, wifi, wi-fi, uzmobile, beeline, ucell, mobiuz, humans, tarif, связь, интернет, телефон, баланс"],
+ ["kiyim","Kiyim","👕","kiyim, koylak, shim, poyabzal, oyoq kiyim, krossovka, krasovka, tufli, kurtka, palto, futbolka, jinsi, sumka, kepka, paypoq, одежд, обув, кроссов, куртк, clothes, shoes"],
+ ["sogliq","Sog'liq / dori","💊","dori, apteka, dorixona, shifokor, vrach, doktor, klinika, kasalxona, stomatolog, tish, analiz, vitamin, лекарств, аптек, врач, клиник, стоматолог, анализ"],
+ ["uy","Uy-ro'zg'or","🏠","sovun, shampun, kir yuvish, poroshok, gigiyena, tozalash, idish, mebel, texnika, lampochka, salfetka, tualet qogoz, хозтовар, порошок, мыло, шампун, мебел"],
+ ["talim","Ta'lim","📚","kurs, kitob, ielts, dars, repetitor, oqish, kontrakt, maktab, bogcha, daftar, ruchka, курс, книг, учеб, репетитор, школ"],
+ ["dam","Ko'ngilochar","🎬","kino, kinoteatr, konsert, oyin, playstation, netflix, spotify, youtube, obuna, bowling, boulingi, attraksion, кино, концерт, подписк, игр"],
+ ["sport","Sport","🏋️","sport, zal, fitnes, fitness, gym, basseyn, futbol, спорт, фитнес, бассейн"],
+ ["shaxsiy","Go'zallik / shaxsiy","💇","sartarosh, soch, parikmaxer, barber, manikyur, kosmetika, parfyum, atir, krem, парикмахер, барбер, маникюр, косметик, духи"],
+ ["sovga","Sovg'a / to'y","🎁","sovga, gul, guldasta, tugilgan kun, toy, hadya, podarok, gift, подар, цвет"],
+ ["kredit","Kredit / qarz","💳","kredit, qarz, nasiya, bolib tolash, ipoteka, рассрочк, кредит, долг, ипотек"],
+ ["boshqa","Boshqa","📦",""]
+].map(([id,name,emoji,kw]) => ({id,name,emoji,kw:kw.split(",").map(s=>s.trim()).filter(Boolean)}));
+
+// ---------- storage ----------
+let S;
+function load(){
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; }
+  if(!S || !Array.isArray(S.entries)) S = {v:1, entries:[], cats:null, budget:0};
+  if(!Array.isArray(S.cats) || !S.cats.length) S.cats = JSON.parse(JSON.stringify(DEFAULT_CATS));
+  if(!S.cats.some(c=>c.id==="boshqa")) S.cats.push({id:"boshqa",name:"Boshqa",emoji:"📦",kw:[]});
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast("Saqlab bo'lmadi: telefon xotirasi to'lgan bo'lishi mumkin"); } }
+load();
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayISO = () => iso(new Date());
+const catOf = id => S.cats.find(c=>c.id===id) || S.cats.find(c=>c.id==="boshqa");
+const norm = s => String(s).toLowerCase().replace(/[ʻʼ’‘`'´]/g,"").replace(/ё/g,"е").replace(/\s+/g," ").trim();
+const tokens = s => norm(s).split(/[^a-z0-9Ѐ-ӿ-]+/).filter(Boolean);
+const dayLabel = d => { const x=new Date(d+"T12:00"); return x.getDate()+"-"+MONTHS_GEN[x.getMonth()]+", "+WEEK[x.getDay()].toLowerCase(); };
+
+// Pick the category whose keyword best matches the text (longest match wins).
+function guess(text){
+  const t = " "+norm(text)+" ", toks = tokens(text);
+  let best = null, score = 0;
+  for(const c of S.cats) for(const k0 of c.kw){
+    const k = norm(k0); if(!k) continue;
+    let hit = false;
+    if(k.includes(" ")) hit = t.includes(" "+k);
+    else if(k.length <= 2) hit = toks.includes(k);
+    else hit = toks.some(w => w.startsWith(k));
+    if(hit && k.length > score){ score = k.length; best = c.id; }
+  }
+  return best || "boshqa";
+}
+
+// "35000", "35 000", "35k", "35 ming", "1.5 mln" -> number; returns {amount, rest}
+function parseAmount(s){
+  let str = String(s).replace(/(\d)[\s ](?=\d{3}(\D|$))/g, "$1");
+  const re = /(\d+(?:[.,]\d+)?)\s*(mln|million|млн|миллион|ming|минг|тыс[а-я]*|k|к|m)?\b/i;
+  const m = str.match(re);
+  if(!m) return {amount:0, rest:s};
+  let n = parseFloat(m[1].replace(",", "."));
+  const u = (m[2]||"").toLowerCase();
+  if(/^(mln|million|млн|миллион|m)$/.test(u)) n *= 1e6; else if(u) n *= 1e3;
+  return {amount:Math.round(n), rest:(str.slice(0,m.index)+str.slice(m.index+m[0].length)).replace(/\s+/g," ").replace(/\bso['ʻ’]?m\b|\bсум\b/ig,"").trim()};
+}
+const digits = s => parseInt(String(s).replace(/\D/g,"")||"0",10);
+function liveFormat(inp){ inp.addEventListener("input", () => { const n = digits(inp.value); inp.value = n ? fmt(n) : ""; }); }
+
+// ---------- state for view ----------
+const now = new Date();
+let ym = [now.getFullYear(), now.getMonth()];
+let view = "home", filterCat = null, selDay = null;
+let pickCat = null, manual = false;
+const ymKey = (y,m) => y+"-"+pad(m+1);
+const inMonth = (y,m) => S.entries.filter(e => e.d.startsWith(ymKey(y,m)));
+const sum = arr => arr.reduce((a,e)=>a+e.a,0);
+
+// ---------- render ----------
+function renderBand(){
+  const [y,m] = ym, list = inMonth(y,m), tot = sum(list);
+  const isNow = y===now.getFullYear() && m===now.getMonth();
+  $("mname").innerHTML = esc(MONTHS[m])+" "+y+"<small>Oylik xarajatlar</small>";
+  $("lbl").textContent = isNow ? "Shu oy sarflandi" : "Bu oyda sarflangan";
+  $("next").disabled = isNow;
+  $("total").innerHTML = fmt(tot)+"<span>so'm</span>";
+  const pm = m===0 ? [y-1,11] : [y,m-1], ptot = sum(inMonth(...pm));
+  const daysIn = new Date(y,m+1,0).getDate(), passed = isNow ? now.getDate() : daysIn;
+  const f = [];
+  if(isNow) f.push("Bugun: <b>"+fmt(sum(list.filter(e=>e.d===todayISO())))+"</b>");
+  f.push("Kuniga o'rtacha: <b>"+fmt(tot/passed)+"</b>");
+  if(ptot>0){ const ch = Math.round((tot-ptot)/ptot*100); f.push("O'tgan oyga nisbatan: <b class='"+(ch>0?"up":"down")+"'>"+(ch>0?"+":"")+ch+"%</b>"); }
+  $("facts").innerHTML = f.map(x=>"<span style='white-space:nowrap'>"+x+"</span>").join("");
+  const b = S.budget||0;
+  if(b>0){
+    const pct = tot/b*100, left = b-tot;
+    $("meter").innerHTML = "<div class='track'><div class='fill"+(pct>100?" over":"")+"' style='width:"+Math.min(100,pct)+"%'></div></div><p><span>Limit: "+fmt(b)+" so'm</span><span>"+(left>=0?"Qoldi: "+fmt(left):"Oshib ketdi: "+fmt(-left))+"</span></p>";
+  } else $("meter").innerHTML = "";
+}
+
+function tallyHTML(list, clickable){
+  const tot = sum(list); if(!tot) return "<div class='empty'><b>Hali xarajat yo'q</b>Yuqoridagi formadan birinchi xarajatni qo'shing.</div>";
+  const by = {}; list.forEach(e => by[e.c] = (by[e.c]||0)+e.a);
+  const rows = Object.entries(by).sort((a,b)=>b[1]-a[1]), max = rows[0][1];
+  return "<div class='tally'>"+rows.map(([id,v]) => { const c = catOf(id);
+    return "<button class='trow"+(filterCat===id?" on":"")+"' "+(clickable?"data-f='"+esc(id)+"'":"tabindex='-1'")+"><span class='e'>"+c.emoji+"</span><span class='n'>"+esc(c.name)+"</span><span class='v'>"+fmt(v)+"<span class='p'>"+Math.round(v/tot*100)+"%</span></span><span class='b'><span style='width:"+(v/max*100)+"%'></span></span></button>"; }).join("")+"</div>";
+}
+
+function listHTML(list, limit){
+  if(!list.length) return "<div class='empty'><b>Bu yerda hali hech narsa yo'q</b>Xarajat qo'shsangiz, shu yerda kunlar bo'yicha chiqadi.</div>";
+  const sorted = [...list].sort((a,b)=> b.d.localeCompare(a.d) || b.ts-a.ts).slice(0, limit||1e9);
+  let out = "", cur = "";
+  const dayTot = d => sum(list.filter(e=>e.d===d));
+  for(const e of sorted){
+    if(e.d!==cur){ cur = e.d; out += "<div class='dayh'><span>"+esc(dayLabel(e.d))+"</span><b>"+fmt(dayTot(e.d))+" so'm</b></div>"; }
+    const c = catOf(e.c);
+    out += "<button class='row' data-id='"+esc(e.id)+"'><span class='e'>"+c.emoji+"</span><span><div class='t'>"+esc(e.t||c.name)+"</div><div class='c'>"+esc(c.name)+"</div></span><span class='v'>"+fmt(e.a)+"</span></button>";
+  }
+  return out;
+}
+
+function renderHome(){
+  const list = inMonth(...ym);
+  $("tally1").innerHTML = tallyHTML(list, false);
+  $("recent").innerHTML = listHTML(list, 12);
+}
+
+function renderReport(){
+  const [y,m] = ym, list = inMonth(y,m), n = new Date(y,m+1,0).getDate();
+  const per = Array(n).fill(0); list.forEach(e => per[+e.d.slice(8)-1] += e.a);
+  const max = Math.max(...per, 1), td = (y===now.getFullYear()&&m===now.getMonth()) ? now.getDate() : 0;
+  $("days").innerHTML = per.map((v,i) => "<button data-d='"+(i+1)+"' class='"+(v?"":"z ")+(selDay===i+1?"sel ":"")+(td===i+1?"today":"")+"' aria-label='"+(i+1)+"-kun: "+fmt(v)+" so‘m'><span style='height:"+(v?Math.max(3,v/max*100):2)+"%'></span></button>").join("");
+  $("daxis").innerHTML = [1,Math.ceil(n/4),Math.ceil(n/2),Math.ceil(3*n/4),n].map(d=>"<span>"+d+"</span>").join("");
+  const top = per.indexOf(Math.max(...per));
+  $("dcap").innerHTML = selDay ? "<b>"+selDay+"-"+MONTHS_GEN[m]+":</b> "+fmt(per[selDay-1])+" so'm" : (list.length ? "Eng ko'p sarflangan kun: <b>"+(top+1)+"-"+MONTHS_GEN[m]+"</b>, "+fmt(per[top])+" so'm. Kunni bosib ko'ring." : "Kunni bosing, o'sha kungi xarajat chiqadi.");
+  $("tally2").innerHTML = tallyHTML(list, true);
+  let fl = list; let head = "";
+  if(filterCat){ fl = fl.filter(e=>e.c===filterCat); const c = catOf(filterCat); head = "<div class='filter'><span>"+c.emoji+" Faqat: <b>"+esc(c.name)+"</b> — <span style='white-space:nowrap'>"+fmt(sum(fl))+" so'm</span></span><button data-clear='1'>Hammasi</button></div>"; }
+  if(selDay){ const d = ymKey(y,m)+"-"+pad(selDay); fl = fl.filter(e=>e.d===d); head += "<div class='filter'><span>Faqat <b>"+selDay+"-"+MONTHS_GEN[m]+"</b></span><button data-clearday='1'>Hamma kunlar</button></div>"; }
+  $("full").innerHTML = head + listHTML(fl);
+}
+
+function renderSettings(){
+  $("budget").value = S.budget ? fmt(S.budget) : "";
+  $("kwlist").innerHTML = S.cats.map(c => "<button class='kwrow' data-cat='"+esc(c.id)+"'><span class='e'>"+c.emoji+"</span><span><div class='n'>"+esc(c.name)+"</div><div class='k'>"+(c.kw.length?esc(c.kw.join(", ")):"kalit so'z yo'q")+"</div></span><span style='color:var(--mute)'>›</span></button>").join("");
+}
+
+function renderPick(){ const c = catOf(pickCat||"boshqa"); $("catpick").querySelector(".e").textContent = c.emoji; $("catpick").querySelector(".n").textContent = c.name; $("catpick").querySelector(".h").textContent = manual ? "o'zingiz tanladingiz" : "avtomatik · o'zgartirish"; }
+
+function render(){
+  renderBand();
+  $("v-home").hidden = view!=="home"; $("v-report").hidden = view!=="report"; $("v-set").hidden = view!=="set";
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.v===view));
+  if(view==="home") renderHome(); else if(view==="report") renderReport(); else renderSettings();
+}
+
+// ---------- learning ----------
+function learn(text, catId){
+  const w = tokens(parseAmount(text).rest).find(x => x.length>=3 && !/^\d/.test(x));
+  if(!w || catId==="boshqa") return;
+  S.cats.forEach(c => { c.kw = c.kw.filter(k => norm(k)!==w); });
+  catOf(catId).kw.unshift(w);
+}
+
+// ---------- add form ----------
+liveFormat($("amount")); liveFormat($("budget"));
+$("date").value = todayISO();
+pickCat = "boshqa"; renderPick();
+$("desc").addEventListener("input", () => {
+  if(!manual){ pickCat = guess(parseAmount($("desc").value).rest); renderPick(); }
+});
+$("catpick").onclick = () => openCatPicker(pickCat, id => { pickCat = id; manual = true; renderPick(); });
+
+$("addf").addEventListener("submit", ev => {
+  ev.preventDefault();
+  let text = $("desc").value.trim(), a = digits($("amount").value);
+  if(!a){ const p = parseAmount(text); if(p.amount){ a = p.amount; text = p.rest; } }
+  else text = parseAmount(text).amount && /\d/.test(text) ? text : text;
+  const err = $("err");
+  if(!a){ err.textContent = "Summani yozing (masalan 35 000)."; err.hidden = false; $("amount").focus(); return; }
+  err.hidden = true;
+  const auto = guess(text);
+  const c = manual ? pickCat : auto;
+  if(manual && c!==auto && text) learn(text, c);
+  const d = $("date").value || todayISO();
+  S.entries.push({id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), d, t:text, a, c, ts:Date.now()});
+  save();
+  const [y,m] = d.split("-").map(Number); ym = [y, m-1];
+  $("desc").value = ""; $("amount").value = ""; manual = false; pickCat = "boshqa"; renderPick();
+  render(); toast(catOf(c).emoji+" "+fmt(a)+" so'm qo'shildi");
+  $("desc").blur(); $("amount").blur();
+});
+
+// ---------- sheet ----------
+function openSheet(html){ $("sbox").innerHTML = html; $("sheet").hidden = false; }
+function closeSheet(){ $("sheet").hidden = true; $("sbox").innerHTML = ""; }
+$("sheet").addEventListener("click", e => { if(e.target.id==="sheet" || e.target.closest(".x")) closeSheet(); });
+
+function openCatPicker(cur, done){
+  openSheet("<h3>Kategoriyani tanlang<button class='x' aria-label='Yopish'>×</button></h3><div class='cgrid'>"+S.cats.map(c=>"<button data-pick='"+esc(c.id)+"' class='"+(c.id===cur?"on":"")+"'><span class='e'>"+c.emoji+"</span>"+esc(c.name)+"</button>").join("")+"</div>");
+  $("sbox").querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { closeSheet(); done(b.dataset.pick); });
+}
+
+function openEdit(id){
+  const e = S.entries.find(x=>x.id===id); if(!e) return;
+  let cat = e.c;
+  openSheet("<h3>Xarajatni o'zgartirish<button class='x' aria-label='Yopish'>×</button></h3>"+
+    "<label for='e-t'>Nimaga</label><input class='in' id='e-t' value='"+esc(e.t)+"'>"+
+    "<div class='grid2'><div class='amt'><label for='e-a'>Summa</label><input class='in' id='e-a' inputmode='numeric' value='"+fmt(e.a)+"'><i>so'm</i></div><div><label for='e-d'>Sana</label><input class='in' id='e-d' type='date' value='"+esc(e.d)+"'></div></div>"+
+    "<div style='margin-top:10px'><label>Kategoriya</label><div class='cgrid' id='e-c'>"+S.cats.map(c=>"<button data-pick='"+esc(c.id)+"' class='"+(c.id===cat?"on":"")+"'><span class='e'>"+c.emoji+"</span>"+esc(c.name)+"</button>").join("")+"</div></div>"+
+    "<div class='btns'><button class='ghost danger' id='e-del'>O'chirish</button><button class='go' style='margin:0' id='e-ok'>Saqlash</button></div>");
+  liveFormat($("e-a"));
+  $("e-c").querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { cat = b.dataset.pick; $("e-c").querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b)); });
+  $("e-ok").onclick = () => {
+    const a = digits($("e-a").value); if(!a){ $("e-a").focus(); return; }
+    const t = $("e-t").value.trim();
+    if(cat!==e.c && t) learn(t, cat);
+    Object.assign(e, {t, a, d:$("e-d").value||e.d, c:cat}); save(); closeSheet(); render(); toast("Saqlandi");
+  };
+  $("e-del").onclick = function(){
+    if(!this.classList.contains("sure")){ this.classList.add("sure"); this.textContent = "Ha, o'chirilsin"; return; }
+    const i = S.entries.indexOf(e); S.entries.splice(i,1); save(); closeSheet(); render();
+    toast("O'chirildi", "Qaytarish", () => { S.entries.splice(i,0,e); save(); render(); });
+  };
+}
+
+function openCatEdit(id){
+  const c = id ? catOf(id) : {id:null,name:"",emoji:"🏷️",kw:[]};
+  const isOther = c.id==="boshqa";
+  openSheet("<h3>"+(id?"Kategoriya":"Yangi kategoriya")+"<button class='x' aria-label='Yopish'>×</button></h3>"+
+    "<div class='grid2' style='grid-template-columns:80px minmax(0,1fr);margin:0'><div><label for='c-e'>Belgi</label><input class='in' id='c-e' value='"+esc(c.emoji)+"' style='text-align:center;font-size:22px'></div><div><label for='c-n'>Nomi</label><input class='in' id='c-n' value='"+esc(c.name)+"'></div></div>"+
+    (isOther ? "<p class='hint'>Hech qaysi kategoriyaga mos kelmagan xarajatlar shu yerga tushadi.</p>" :
+    "<div style='margin-top:10px'><label for='c-k'>Kalit so'zlar (vergul bilan ajrating)</label><textarea class='in' id='c-k'>"+esc(c.kw.join(", "))+"</textarea></div>")+
+    "<div class='btns'>"+(id&&!isOther?"<button class='ghost danger' id='c-del'>O'chirish</button>":"<button class='ghost' id='c-cancel'>Bekor qilish</button>")+"<button class='go' style='margin:0' id='c-ok'>Saqlash</button></div>");
+  $("c-ok").onclick = () => {
+    const name = $("c-n").value.trim(); if(!name){ $("c-n").focus(); return; }
+    const kw = $("c-k") ? $("c-k").value.split(",").map(s=>s.trim()).filter(Boolean) : [];
+    if(id){ Object.assign(c, {name, emoji:$("c-e").value.trim()||"🏷️"}); if(!isOther) c.kw = kw; }
+    else S.cats.splice(S.cats.length-1, 0, {id:"c"+Date.now().toString(36), name, emoji:$("c-e").value.trim()||"🏷️", kw});
+    save(); closeSheet(); render(); toast("Saqlandi");
+  };
+  if($("c-cancel")) $("c-cancel").onclick = closeSheet;
+  if($("c-del")) $("c-del").onclick = function(){
+    const n = S.entries.filter(e=>e.c===c.id).length;
+    if(!this.classList.contains("sure")){ this.classList.add("sure"); this.textContent = n ? n+" ta xarajat «Boshqa»ga o'tadi. O'chirilsinmi?" : "Ha, o'chirilsin"; this.style.fontSize = n?"13px":""; return; }
+    S.entries.forEach(e => { if(e.c===c.id) e.c = "boshqa"; });
+    S.cats = S.cats.filter(x=>x!==c); save(); closeSheet(); render();
+  };
+}
+
+// ---------- events ----------
+document.querySelector(".nav").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; view = b.dataset.v; render(); window.scrollTo(0,0); });
+$("prev").onclick = () => { ym = ym[1]===0 ? [ym[0]-1,11] : [ym[0],ym[1]-1]; selDay = null; render(); };
+$("next").onclick = () => { ym = ym[1]===11 ? [ym[0]+1,0] : [ym[0],ym[1]+1]; selDay = null; render(); };
+document.querySelector("main").addEventListener("click", e => {
+  const r = e.target.closest(".row"); if(r){ openEdit(r.dataset.id); return; }
+  const f = e.target.closest("[data-f]"); if(f){ filterCat = filterCat===f.dataset.f ? null : f.dataset.f; renderReport(); return; }
+  if(e.target.closest("[data-clear]")){ filterCat = null; renderReport(); return; }
+  if(e.target.closest("[data-clearday]")){ selDay = null; renderReport(); return; }
+  const d = e.target.closest("[data-d]"); if(d){ const n = +d.dataset.d; selDay = selDay===n ? null : n; renderReport(); return; }
+  const k = e.target.closest("[data-cat]"); if(k){ openCatEdit(k.dataset.cat); return; }
+});
+$("newcat").onclick = () => openCatEdit(null);
+$("budget").addEventListener("change", () => { S.budget = digits($("budget").value); save(); renderBand(); toast("Limit saqlandi"); });
+
+function download(name, text, type){
+  const blob = new Blob([text], {type}), url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+$("exp").onclick = () => download("xarajatlar-"+todayISO()+".json", JSON.stringify(S), "application/json");
+$("csv").onclick = () => {
+  const rows = [["Sana","Nimaga","Kategoriya","Summa (so'm)"]].concat([...S.entries].sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[e.d,e.t,catOf(e.c).name,e.a]));
+  download("xarajatlar-"+todayISO()+".csv", "﻿"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n"), "text/csv");
+};
+$("imp").onclick = () => $("impf").click();
+$("impf").onchange = async () => {
+  const f = $("impf").files[0]; if(!f) return; const msg = $("impmsg");
+  try {
+    const d = JSON.parse(await f.text());
+    if(!Array.isArray(d.entries)) throw 0;
+    const have = new Set(S.entries.map(e=>e.id)); let added = 0;
+    d.entries.forEach(e => { if(e && e.id && e.d && e.a && !have.has(e.id)){ S.entries.push({id:String(e.id), d:String(e.d), t:String(e.t||""), a:+e.a, c:String(e.c||"boshqa"), ts:+e.ts||0}); added++; } });
+    if(Array.isArray(d.cats)) d.cats.forEach(c => { if(c && c.id && !S.cats.some(x=>x.id===c.id)) S.cats.splice(S.cats.length-1,0,{id:String(c.id),name:String(c.name),emoji:String(c.emoji||"🏷️"),kw:(c.kw||[]).map(String)}); });
+    if(!S.budget && d.budget) S.budget = +d.budget;
+    save(); render(); msg.textContent = added+" ta xarajat tiklandi."; msg.hidden = false;
+  } catch(e){ msg.textContent = "Bu fayl xarajatlar nusxasi emas."; msg.hidden = false; }
+  $("impf").value = "";
+};
+$("wipe").onclick = function(){
+  if(!this.classList.contains("sure")){ this.classList.add("sure"); this.textContent = "Rostdan ham hammasi o'chirilsinmi? Yana bir marta bosing"; return; }
+  S = {v:1, entries:[], cats:JSON.parse(JSON.stringify(DEFAULT_CATS)), budget:0}; save();
+  this.classList.remove("sure"); this.textContent = "Hamma ma'lumotni o'chirish"; render(); toast("Hammasi o'chirildi");
+};
+
+let tt;
+function toast(text, act, fn){
+  const t = $("toast"); t.innerHTML = "<span>"+esc(text)+"</span>"+(act?"<button>"+esc(act)+"</button>":"");
+  t.hidden = false; clearTimeout(tt);
+  if(act) t.querySelector("button").onclick = () => { fn(); t.hidden = true; };
+  tt = setTimeout(()=> t.hidden = true, act?6000:2200);
+}
+
+render();
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body></html>
