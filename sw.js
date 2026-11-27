@@ -1,5 +1,5 @@
 // Offline cache. Raise VERSION whenever any file changes so phones pick up the new copy.
-const VERSION = "xarajat-v2";
+const VERSION = "xarajat-v3";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"
